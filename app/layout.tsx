@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-
 export const metadata: Metadata = {
-  title: "TaskFlow – Smart Task Management",
-  description: "Plan, track and finish your tasks from one simple dashboard.",
+  title: {
+    default: "TaskFlow - Plan your day. Finish what matters.",
+    template: "%s | TaskFlow",
+  },
+  description:
+    "TaskFlow keeps every task, deadline and priority in one calm place. A board, a calendar and private accounts.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} antialiased`}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }
