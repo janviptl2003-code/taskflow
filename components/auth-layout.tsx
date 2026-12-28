@@ -22,11 +22,11 @@ export function AuthLayout({
   return (
     <div className="grid min-h-screen bg-[#F6F5FB] text-slate-900 dark:bg-[#0f0d1a] dark:text-slate-100 lg:grid-cols-2">
       {/* Left: brand panel */}
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-violet-600 via-violet-600 to-indigo-700 p-12 text-white lg:flex lg:flex-col">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-white/5" />
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-violet-700 via-purple-700 to-indigo-900 p-12 text-white lg:flex lg:flex-col">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-fuchsia-400/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-sky-400/30 blur-3xl" />
         <Link href="/" className="relative flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-violet-600 shadow-lg shadow-violet-950/30">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12l5 5L20 7" />
             </svg>
@@ -46,7 +46,7 @@ export function AuthLayout({
           <ul className="mt-8 space-y-3">
             {points.map((point) => (
               <li key={point} className="flex items-center gap-3 text-violet-50">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/20">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-violet-600 shadow-lg shadow-violet-950/30">
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5L20 7" />
                   </svg>
