@@ -3,6 +3,7 @@
 A task management web app with real accounts and a real database. Plan your day, track tasks on a board, and see every due date on a calendar. Each user only sees their own tasks.
 
 **Live demo:** https://taskflow-mu-five-41.vercel.app
+![TaskFlow dashboard](public/dashboard.png)
 
 ## Features
 
