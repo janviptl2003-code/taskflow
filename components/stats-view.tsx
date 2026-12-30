@@ -125,8 +125,8 @@ export function StatsView() {
           </Link>
         </div>
       ) : (
-        <div className="mt-6 grid gap-5 lg:grid-cols-3">
-          {/* Completion ring */}
+            <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
+              {/* Completion ring */}
           <section className={`${card} flex flex-col items-center p-7`}>
             <h2 className="self-start font-bold">Completion</h2>
             <div className="relative mt-5 h-44 w-44">
