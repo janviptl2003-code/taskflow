@@ -43,6 +43,8 @@ export function TaskBoard() {
   const [editTitle, setEditTitle] = useState("");
   const [editPriority, setEditPriority] = useState<Priority>("medium");
   const [editDue, setEditDue] = useState("");
+  const [dragId, setDragId] = useState<number | null>(null);
+  const [overCol, setOverCol] = useState<Status | null>(null);
 
   useEffect(() => {
     api<Task[]>("/api/tasks")
@@ -80,6 +82,28 @@ export function TaskBoard() {
       });
       setTasks((current) => current.map((t) => (t.id === id ? updated : t)));
     } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  async function dropTask(status: Status) {
+    const id = dragId;
+    setDragId(null);
+    setOverCol(null);
+    if (id === null) return;
+    const task = tasks.find((t) => t.id === id);
+    if (!task || task.status === status) return;
+    // show the move right away, undo it if the server says no
+    setTasks((current) => current.map((t) => (t.id === id ? { ...t, status } : t)));
+    setError("");
+    try {
+      const updated = await api<Task>("/api/tasks", {
+        method: "PATCH",
+        body: JSON.stringify({ id, status }),
+      });
+      setTasks((current) => current.map((t) => (t.id === id ? updated : t)));
+    } catch (err) {
+      setTasks((current) => current.map((t) => (t.id === id ? task : t)));
       setError((err as Error).message);
     }
   }
@@ -264,7 +288,26 @@ export function TaskBoard() {
           {columns.map((col) => {
             const colTasks = visible.filter((t) => t.status === col.key);
             return (
-              <section key={col.key} className="rounded-3xl bg-white/60 dark:bg-white/5 p-4 ring-1 ring-slate-900/5 dark:ring-white/10">
+              <section
+                key={col.key}
+                onDragOver={(e) => {
+                  if (dragId === null) return;
+                  e.preventDefault();
+                  if (overCol !== col.key) setOverCol(col.key);
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverCol(null);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  dropTask(col.key);
+                }}
+                className={`rounded-3xl p-4 ring-1 transition ${
+                  overCol === col.key
+                    ? "bg-violet-100/80 ring-2 ring-violet-400 dark:bg-violet-500/10 dark:ring-violet-400/60"
+                    : "bg-white/60 ring-slate-900/5 dark:bg-white/5 dark:ring-white/10"
+                }`}
+              >
                 <div className="mb-4 flex items-center gap-2 px-1">
                   <span className={`h-2.5 w-2.5 rounded-full ${col.dot}`} />
                   <h2 className="font-bold">{STATUS_LABELS[col.key]}</h2>
@@ -279,7 +322,19 @@ export function TaskBoard() {
                     return (
                       <div
                         key={task.id}
-                        className="group relative overflow-hidden rounded-2xl bg-white dark:bg-[#1c1930] p-4 pl-5 shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/10"
+                        draggable={editingId !== task.id}
+                        onDragStart={(e) => {
+                          e.dataTransfer.effectAllowed = "move";
+                          e.dataTransfer.setData("text/plain", String(task.id));
+                          setDragId(task.id);
+                        }}
+                        onDragEnd={() => {
+                          setDragId(null);
+                          setOverCol(null);
+                        }}
+                        className={`group relative overflow-hidden rounded-2xl bg-white dark:bg-[#1c1930] p-4 pl-5 shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/10 ${
+                          editingId === task.id ? "" : "cursor-grab active:cursor-grabbing"
+                        } ${dragId === task.id ? "opacity-40" : ""}`}
                       >
                         <span className={`absolute inset-y-0 left-0 w-1.5 ${PRIORITY_BAR[task.priority]}`} />
                         {editingId === task.id ? (
@@ -387,7 +442,7 @@ export function TaskBoard() {
                   })}
                   {colTasks.length === 0 && (
                     <p className="rounded-2xl border border-dashed border-slate-300 dark:border-white/20 p-6 text-center text-sm text-slate-400">
-                      {filtering ? "No matching tasks" : "No tasks here"}
+                      {filtering ? "No matching tasks" : dragId !== null ? "Drop here" : "No tasks here"}
                     </p>
                   )}
                 </div>
